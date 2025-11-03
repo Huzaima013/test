@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrustedReg — Instant UK Vehicle History & VIN Check</title>
+    <meta name="description" content="Get official DVLA data, MOT history, and accident records in seconds. Enter your reg or VIN for a free, instant vehicle check.">
+    
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Load Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Configure Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'brand-blue': '#1B3B6F',
+                        'brand-lime': '#C6FF00',
+                    },
+                },
+            },
+        };
+    </script>
+    
+    <style>
+        /* Simple fade-in-on-scroll animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        /* Style for the "checking" state */
+        .checking-state {
+            cursor: not-allowed;
+            background-color: #e0e0e0; /* A greyed-out color */
+            color: #a0a0a0;
+        }
+        .checking-state .spinner {
+            display: inline-block;
+        }
+        .checking-state .button-text {
+            display: none;
+        }
+        .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid currentColor;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body class="font-sans text-gray-800 bg-white antialiased">
+
+    <!-- Sticky Header -->
+    <header id="header" class="sticky top-0 z-50 w-full bg-white/90 backdrop-blur-md shadow-sm transition-all duration-300">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <!-- Logo -->
+            <a href="#" class="flex items-center gap-2 text-2xl font-extrabold text-brand-blue">
+                <!-- Shield Icon -->
+                <svg class="w-7 h-7" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                  <path fill-rule="evenodd" d="M12.016 2.002c.825 0 1.62.203 2.333.585l.732.385.731-.385a6.002 6.002 0 014.667 0l.731.385.731-.385a6 6 0 012.333-.585c.34 0 .673.024.996.071-.913 4.144-4.225 7.42-7.98 9.872l-.732.482-.732-.482C5.24 9.493 1.928 6.216 1.015 2.073A6.006 6.006 0 012 2.002c.825 0 1.62.203 2.333.585l.732.385.731-.385a6.002 6.002 0 014.667 0l.731.385.731-.385a6 6 0 012.333-.585zM12 11.23a.75.75 0 00.75-.75V6a.75.75 0 00-1.5 0v4.48a.75.75 0 00.75.75z" clip-rule="evenodd" />
+                  <path d="M12.016 11.23c-4.632 0-8.527-3.04-9.896-7.143-.807 4.058 1.678 8.443 5.488 10.828l.732.482.732-.482C12.89 12.05 16.51 9.49 19.866 5.03c-.707-.05-1.424-.074-2.15-.074-2.227 0-4.256.84-5.7 2.21a.75.75 0 01-1.06 0 7.473 7.473 0 01-5.7-2.21C6.015 6.082 8.78 11.23 12.016 11.23zM13.89 15.651l.732.482c3.81 2.385 6.295 6.77 5.488 10.828.323-.047.656-.071.996-.071.825 0 1.62.203 2.333.585l.732.385.731-.385a6.002 6.002 0 014.667 0l.731.385.731-.385a6 6 0 012.333-.585c.34 0 .673.024.996.071-.913-4.144-4.225-7.42-7.98-9.872l-.732-.482-.732.482c-3.755 2.45-7.067 5.727-7.98 9.871.323-.047.656-.07.996-.07.825 0 1.62.203 2.333.585l.732.385.731-.385a6.002 6.002 0 014.667 0l.731.385.731-.385a6 6 0 012.333-.585c-.913-4.144-4.225-7.42-7.98-9.872l-.732-.482z" />
+                </svg>
+                TrustedReg
+            </a>
+            
+            <!-- Desktop Nav -->
+            <div class="hidden md:flex items-center space-x-2">
+                <a href="#home" class="px-3 py-2 text-gray-600 hover:text-brand-blue font-medium rounded-md transition-colors">Home</a>
+                <a href="#pricing" class="px-3 py-2 text-gray-600 hover:text-brand-blue font-medium rounded-md transition-colors">Pricing</a>
+                <a href="#sample" class="px-3 py-2 text-gray-600 hover:text-brand-blue font-medium rounded-md transition-colors">Sample Report</a>
+                <a href="#faq" class="px-3 py-2 text-gray-600 hover:text-brand-blue font-medium rounded-md transition-colors">FAQs</a>
+                <a href="#contact" class="px-3 py-2 text-gray-600 hover:text-brand-blue font-medium rounded-md transition-colors">Contact</a>
+                <a href="#home" class="ml-4 px-5 py-2 bg-brand-lime text-brand-blue font-bold rounded-lg shadow-md hover:bg-opacity-90 transition-all">
+                    Check Vehicle
+                </a>
+            </div>
+            
+            <!-- Mobile Menu Button -->
+            <div class="md:hidden">
+                <button id="mobile-menu-btn" class="text-brand-blue">
+                    <svg class="w-7 h-7" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                    </svg>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Mobile Menu (Hidden by default) -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white shadow-lg absolute top-full left-0 w-full">
+            <a href="#home" class="block px-4 py-3 text-gray-700 hover:bg-gray-100 font-medium">Home</a>
+            <a href="#pricing" class="block px-4 py-3 text-gray-700 hover:bg-gray-100 font-medium">Pricing</a>
+            <a href="#sample" class="block px-4 py-3 text-gray-700 hover:bg-gray-100 font-medium">Sample Report</a>
+            <a href="#faq" class="block px-4 py-3 text-gray-700 hover:bg-gray-100 font-medium">FAQs</a>
+            <a href="#contact" class="block px-4 py-3 text-gray-700 hover:bg-gray-100 font-medium">Contact</a>
+            <a href="#home" class="block px-4 py-4 m-4 bg-brand-lime text-brand-blue text-center font-bold rounded-lg shadow-md hover:bg-opacity-90 transition-all">
+                Check Vehicle Now
+            </a>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section id="home" class="relative py-24 md:py-32 bg-gradient-to-b from-white via-gray-50 to-gray-100 overflow-hidden">
+            <!-- Subtle background elements -->
+            <div class="absolute top-0 left-0 w-64 h-64 bg-brand-lime/10 rounded-full filter blur-3xl opacity-50 -translate-x-1/2"></div>
+            <div class="absolute bottom-0 right-0 w-80 h-80 bg-brand-blue/10 rounded-full filter blur-3xl opacity-30 translate-x-1/2"></div>
+            
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+                <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold text-brand-blue mb-4 leading-tight reveal">
+                    Instant UK Vehicle History Check
+                </h1>
+                <p class="text-lg md:text-xl text-gray-600 mb-8 max-w-3xl mx-auto reveal" style="transition-delay: 100ms;">
+                    Get official DVLA data, MOT history, and accident records in seconds.
+                    Drive with confidence — know your car’s past.
+                </p>
+
+                <!-- Reg Input Form -->
+                <form id="reg-form" class="max-w-2xl mx-auto flex flex-col sm:flex-row gap-3 reveal" style="transition-delay: 200ms;">
+                    <label for="reg-input" class="sr-only">Enter Reg or VIN</label>
+                    <input type="text" id="reg-input" placeholder="Enter Reg or VIN" aria-label="Enter Reg or VIN" required
+                           class="flex-grow w-full px-5 py-4 text-lg text-gray-900 bg-white border-2 border-gray-300 rounded-lg shadow-sm transition-all
+                                  focus:outline-none focus:ring-4 focus:ring-brand-blue/30 focus:border-brand-blue"
+                           style="text-transform: uppercase;">
+                    
+                    <button type-="submit" id="reg-submit-btn"
+                            class="flex-shrink-0 px-8 py-4 text-lg font-bold text-brand-blue bg-brand-lime rounded-lg shadow-lg
+                                   hover:bg-opacity-90 transition-all duration-300 transform hover:scale-105">
+                        <span class="button-text">Check Vehicle Now</span>
+                        <span class="spinner"></span>
+                    </button>
+                </form>
+
+                <div id="form-message" class="mt-4 text-brand-blue font-medium"></div>
+
+                <!-- Trust Badges -->
+                <div class="mt-10 flex flex-wrap justify-center items-center gap-x-6 gap-y-2 text-gray-600 font-medium reveal" style="transition-delay: 300ms;">
+                    <span class="flex items-center gap-1.5">
+                        <svg class="w-5 h-5 text-green-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+                        Secure Payments
+                    </span>
+                    <span class="flex items-center gap-1.5">
+                        <svg class="w-5 h-5 text-green-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+                        Official DVLA Data
+                    </span>
+                    <span class="flex items-center gap-1.5">
+                        <svg class="w-5 h-5 text-green-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+                        Instant PDF Report
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Partner Banner -->
+        <section class="py-12 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <h3 class="text-center text-sm font-semibold text-gray-500 uppercase tracking-wider mb-6 reveal">
+                    Our data is sourced from official industry leaders
+                </h3>
+                <div class="flex flex-wrap justify-center items-center gap-x-10 gap-y-6 opacity-60 grayscale">
+                    <img class="h-8 reveal" style="transition-delay: 50ms;" src="https://placehold.co/150x40/cccccc/999999?text=DVLA+Data" alt="DVLA Data">
+                    <img class="h-8 reveal" style="transition-delay: 100ms;" src="https://placehold.co/150x40/cccccc/999999?text=Experian" alt="Experian">
+                    <img class="h-8 reveal" style="transition-delay: 150ms;" src="https://placehold.co/150x40/cccccc/999999?text=MIAFTR" alt="MIAFTR">
+                    <img class="h-8 reveal" style="transition-delay: 200ms;" src="https://placehold.co/150x40/cccccc/999999?text=AutoTrader" alt="AutoTrader">
+                    <img class="h-8 reveal" style="transition-delay: 250ms;" src="https://placehold.co/150x40/cccccc/999999?text=Police+PNC" alt="Police PNC">
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works (3-Step) -->
+        <section class="py-20 md:py-28 bg-gray-50">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-16">
+                    <h2 class="text-3xl md:text-4xl font-extrabold text-brand-blue mb-4 reveal">
+                        Get Your Report in 3 Simple Steps
+                    </h2>
+                    <p class="text-lg text-gray-600 reveal" style="transition-delay: 100ms;">
+                        We search millions of records instantly to give you the full picture.
+                    </p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
+                    <!-- Step 1 -->
+                    <div class="text-center p-6 reveal" style="transition-delay: 200ms;">
+                        <div class="flex items-center justify-center w-16 h-16 bg-brand-lime rounded-full mx-auto mb-6 shadow-lg">
+                            <svg class="w-8 h-8 text-brand-blue" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25v13.5m-7.5-13.5v13.5S6 21 12 21s6-2.25 6-2.25V5.25S18 3 12 3S6 5.25 6 5.25z" />
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-brand-blue mb-2">1. Enter Reg or VIN</h3>
+                        <p class="text-gray-600">
+                            Type in the UK registration number or 17-digit VIN of any vehicle.
+                        </p>
+                    </div>
+                    <!-- Step 2 -->
+                    <div class="text-center p-6 reveal" style="transition-delay: 300ms;">
+                        <div class="flex items-center justify-center w-16 h-16 bg-brand-lime rounded-full mx-auto mb-6 shadow-lg">
+                            <svg class="w-8 h-8 text-brand-blue" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-brand-blue mb-2">2. We Search Records</h3>
+                        <p class="text-gray-600">
+                            Our system instantly checks DVLA, MOT, finance, and insurance databases.
+                        </p>
+                    </div>
+                    <!-- Step 3 -->
+                    <div class="text-center p-6 reveal" style="transition-delay: 400ms;">
+                        <div class="flex items-center justify-center w-16 h-16 bg-brand-lime rounded-full mx-auto mb-6 shadow-lg">
+                            <svg class="w-8 h-8 text-brand-blue" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-brand-blue mb-2">3. Get Your Report</h3>
+                        <p class="text-gray-600">
+                            View a comprehensive report online or download as a PDF instantly.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sample Report Teaser -->
+        <section id="sample" class="py-20 md:py-28 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    <div class="reveal">
+                        <h2 class="text-3xl md:text-4xl font-extrabold text-brand-blue mb-6">
+                            Know Before You Buy.
+                        </h2>
+                        <p class="text-lg text-gray-600 mb-8">
+                            Don't get caught out by hidden history. Our premium report reveals everything you need to know, from outstanding finance to previous accidents.
+                        </p>
+                        <ul class="space-y-4 mb-10">
+                            <li class="flex items-center gap-3">
+                                <svg class="w-6 h-6 text-brand-lime flex-shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12zm13.36-1.814a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z" clip-rule="evenodd" /></svg>
+                                <span class="font-medium text-gray-700">Check for outstanding finance (HP/PCP)</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <svg class="w-6 h-6 text-brand-lime flex-shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12zm13.36-1.814a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z" clip-rule="evenodd" /></svg>
+                                <span class="font-medium text-gray-700">See if it's recorded as stolen</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <svg class="w-6 h-6 text-brand-lime flex-shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12zm13.36-1.814a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z" clip-rule="evenodd" /></svg>
+                                <span class="font-medium text-gray-700">Find previous 'write-off' (Cat A/B/S/N) records</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <svg class="w-6 h-6 text-brand-lime flex-shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12zm13.36-1.814a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z" clip-rule="evenodd" /></svg>
+                                <span class="font-medium text-gray-700">Check for mileage fraud with our history graph</span>
+                            </li>
+                        </ul>
+                        <a href="#sample" class="inline-block bg-brand-blue text-white font-bold py-3 px-8 rounded-lg shadow-md hover:bg-opacity-90 transition-all text-lg">
+                            View Sample Report
+                        </a>
+                    </div>
+                    
+                    <!-- Sample Report Mockup -->
+                    <div class="bg-white rounded-2xl shadow-2xl border border-gray-100 p-6 reveal" style="transition-delay: 200ms;">
+                        <div class="flex items-center gap-4 border-b pb-4 mb-4">
+                            <img src="https://placehold.co/80x60/1B3B6F/C6FF00?text=VW+Golf" alt="Car" class="rounded-lg">
+                            <div>
+                                <span class="block text-xs text-gray-500 font-medium">REPORT FOR</span>
+                                <h4 class="text-2xl font-bold text-brand-blue">AB12 CDE</h4>
+                                <p class="text-gray-600">2019 Volkswagen Golf R</p>
+                            </div>
+                        </div>
+                        <div class="space-y-3">
+                            <!-- Item: Finance -->
+                            <div class="flex items-center justify-between p-3 bg-green-50 rounded-lg border border-green-200">
+                                <div class="flex items-center gap-3">
+                                    <svg class="w-6 h-6 text-green-600" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M11.25 11.25l.041 1.625c.026.112.12.19.232.19h1.454c.112 0 .206-.078.232-.19l.041-1.625a.75.75 0 00-.75-.75h-.75a.75.75 0 00-.75.75z" /><path fill-rule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25zM12.75 6a.75.75 0 00-1.5 0v2.25a.75.75 0 00.75.75h.75a.75.75 0 00.75-.75V6a.75.75 0 00-.75-.75zM12 15a.75.75 0 01.75.75v.008a.75.75 0 01-1.5 0V15.75a.75.75 0 01.75-.75z" clip-rule="evenodd" /></svg>
+                                    <span class="font-semibold text-gray-800">Finance Check</span>
+                                </div>
+                                <span class="font-bold text-green-600">Clear</span>
+                            </div>
+                            <!-- Item: Accident -->
+                            <div class="flex items-center justify-between p-3 bg-red-50 rounded-lg border border-red-200">
+                                <div class="flex items-center gap-3">
+                                    <svg class="w-6 h-6 text-red-600" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M9.401 3.003c1.155-2 4.043-2 5.197 0l7.557 13.004c1.155 2-0.269 4.5-2.599 4.5H4.443c-2.33 0-3.754-2.5-2.599-4.5L9.4 3.003zM12 8.25a.75.75 0 01.75.75v3.75a.75.75 0 01-1.5 0V9a.75.75 0 01.75-.75zm0 8.25a.75.75 0 100-1.5.75.75 0 000 1.5z" clip-rule="evenodd" /></svg>
+                                    <span class="font-semibold text-gray-800">Accident Record</span>
+                                </div>
+                                <span class="font-bold text-red-600">Warning</span>
+                            </div>
+                            <!-- Item: MOT -->
+                            <div class="flex items-center justify-between p-3 bg-yellow-50 rounded-lg border border-yellow-200">
+                                <div class="flex items-center gap-3">
+                                    <svg class="w-6 h-6 text-yellow-600" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M4.5 3.75a.75.75 0 01.75.75v.5c0 .354.204.66.502.822a.75.75 0 01.498.67V18a.75.75 0 01-.75.75h-2.25a.75.75 0 01-.75-.75v-11.5a.75.75 0 01.498-.67c.298-.162.502-.468.502-.822v-.5a.75.75 0 01.75-.75zm15 0a.75.75 0 01.75.75v.5c0 .354.204.66.502.822a.75.75 0 01.498.67V18a.75.75 0 01-.75.75h-2.25a.75.75 0 01-.75-.75v-11.5a.75.75 0 01.498-.67c.298-.162.502-.468.502-.822v-.5a.75.75 0 01.75-.75zm-7.5 0a.75.75 0 01.75.75v.5c0 .354.204.66.502.822a.75.75 0 01.498.67V18a.75.75 0 01-.75.75h-2.25a.75.75 0 01-.75-.75v-11.5a.75.75 0 01.498-.67c.298-.162.502-.468.502-.822v-.5a.75.75 0 01.75-.75z" clip-rule="evenodd" /></svg>
+                                    <span class="font-semibold text-gray-800">MOT History</span>
+                                </div>
+                                <span class="font-bold text-yellow-600">Advisories</span>
+                            </div>
+                            <!-- Item: Mileage -->
+                            <div class="flex items-center justify-between p-3 bg-green-50 rounded-lg border border-green-200">
+                                <div class="flex items-center gap-3">
+                                    <svg class="w-6 h-6 text-green-600" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M4.125 3C3.089 3 2.25 3.84 2.25 4.875V18a3 3 0 003 3h13.5a3 3 0 003-3V4.875C21.75 3.839 20.91 3 19.875 3H4.125zM12 9.75a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V10.5a.75.75 0 01.75-.75zm-3 3a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V13.5a.75.75 0 01.75-.75zm6-3a.75.75 0 01.75.75v5.25a.75.75 0 01-1.5 0V10.5a.75.75 0 01.75-.75z" clip-rule="evenodd" /></svg>
+                                    <span class="font-semibold text-gray-800">Mileage Graph</span>
+                                </div>
+                                <span class="font-bold text-green-600">Consistent</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pricing Section -->
+        <section id="pricing" class="py-20 md:py-28 bg-gradient-to-b from-gray-50 to-gray-100">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-16">
+                    <h2 class="text-3xl md:text-4xl font-extrabold text-brand-blue mb-4 reveal">
+                        Full Peace of Mind. Simple Pricing.
+                    </h2>
+                    <p class="text-lg text-gray-600 reveal" style="transition-delay: 100ms;">
+                        Choose the check that's right for you. Get instant access to the data you need.
+                    </p>
+                </div>
+                
+                <div class="flex flex-col lg:flex-row justify-center items-stretch gap-8">
+                    <!-- Free Plan -->
+                    <div class="w-full lg:w-1/3 bg-white border border-gray-200 rounded-2xl shadow-lg p-8 reveal" style="transition-delay: 200ms;">
+                        <h3 class="text-2xl font-bold text-brand-blue mb-2">Free Check</h3>
+                        <p class="text-gray-500 mb-6">Basic vehicle identity & MOT status.</p>
+                        <p class="text-4xl font-extrabold text-brand-blue mb-6">£0.00</p>
+                        <a href="#home" class="w-full block text-center px-6 py-3 font-bold text-brand-blue bg-gray-100 border border-gray-200 rounded-lg hover:bg-gray-200 transition-colors">
+                            Get Free Check
+                        </a>
+                        <ul class="space-y-3 mt-8 text-gray-600">
+                            <li class="flex items-center gap-3">
+                                <svg class="w-5 h-5 text-green-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+                                Vehicle Details (Make, Model, etc.)
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <svg class="w-5 h-5 text-green-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+                                MOT History & Expiry
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <svg class="w-5 h-5 text-green-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+                                ULEZ & Emissions Status
+                            </li>
+                            <li class="flex items-center gap-3 opacity-50">
+                                <svg class="w-5 h-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z" clip-rule="evenodd" /></svg>
+                                Outstanding Finance Check
+                            </li>
+                            <li class="flex items-center gap-3 opacity-50">
+                                <svg class="w-5 h-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z" clip-rule="evenodd" /></svg>
+                                Accident / Write-off Record
+                            </li>
+                            <li class="flex items-center gap-3 opacity-50">
+                                <svg class="w-5 h-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z" clip-rule="evenodd" /></svg>
+                                Stolen Vehicle Check
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Premium Plan -->
+                    <div class="w-full lg:w-1/3 bg-brand-blue text-white rounded-2xl shadow-2xl p-8 ring-4 ring-brand-lime relative overflow-hidden transform scale-105 reveal" style="transition-delay: 300ms;">
+                        <span class="absolute top-0 right-0 px-4 py-1 bg-brand-lime text-brand-blue text-xs font-bold uppercase tracking-wider rounded-bl-lg">
+                            Best Value
+                        </span>
+                        <h3 class="text-2xl font-bold text-white mb-2">Premium Report</h3>
+                        <p class="text-gray-300 mb-6">The complete history check.</p>
+                        <p class="text-4xl font-extrabold text-white mb-6">£8.99 <span class="text-lg font-medium text-gray-300">/ one-time</span></p>
+                        <a href="#home" class="w-full block text-center px-6 py-3 font-bold text-brand-blue bg-brand-lime rounded-lg shadow-md hover:bg-opacity-90 transition-all">
+                            Get Full Report Now
+                        </a>
+                        <ul class="space-y-3 mt-8 text-gray-200">
+                            <li class="flex items-center gap-3">
+                                <svg class="w-5 h-5 text-brand-lime" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+                                All 'Free Check' Features
+                            </li>
+                            <li class="flex items-center gap-3 font-semibold">
+                                <svg class="w-5 h-5 text-brand-lime" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+                                Outstanding Finance Check
+                            </li>
+                            <li class="flex items-center gap-3 font-semibold">
+                                <svg class="w-5 h-5 text-brand-lime" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+                                Accident / Write-off Record
+                            </li>
+                            <li class="flex items-center gap-3 font-semibold">
+                                <svg class="w-5 h-5 text-brand-lime" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+                                Stolen Vehicle Check
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <svg class="w-5 h-5 text-brand-lime" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+                                Full Mileage History Graph
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <svg class="w-5 h-5 text-brand-lime" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+                                Number of Previous Owners
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <svg class="w-5 h-5 text-brand-lime" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+                                Instant PDF Report
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="text-center mt-12 reveal">
+                    <p class="text-gray-600">Secure payments powered by Stripe. Money-back guarantee.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Testimonials -->
+        <section id="faq" class="py-20 md:py-28 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-16">
+                    <h2 class="text-3xl md:text-4xl font-extrabold text-brand-blue mb-4 reveal">
+                        Trusted by UK Drivers
+                    </h2>
+                    <p class="text-lg text-gray-600 reveal" style="transition-delay: 100ms;">
+                        See what our customers have to say about their experience.
+                    </p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Testimonial 1 -->
+                    <div class="bg-gray-50 border border-gray-100 rounded-xl p-8 shadow-sm reveal" style="transition-delay: 200ms;">
+                        <div class="flex items-center mb-2">
+                            <!-- 5 Stars -->
+                            <svg class="w-5 h-5 text-yellow-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10.868 2.884c.321-.772 1.415-.772 1.736 0l1.681 4.062a1 1 0 00.95.69h4.28c.832 0 1.171 1.07 1.171 1.07s-.338 1.036-1.17 1.036h-4.28a1 1 0 00-.95.69l-1.68 4.062c-.322.772-1.416.772-1.736 0l-1.681-4.062a1 1 0 00-.95-.69h-4.28c-.832 0-1.171-1.07-1.171-1.07s.338-1.036 1.17-1.036h4.28a1 1 0 00.95-.69l1.68-4.062z" clip-rule="evenodd" /></svg>
+                            <!-- (repeat 4 more times) -->
+                            <svg class="w-5 h-5 text-yellow-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10.868 2.884c.321-.772 1.415-.772 1.736 0l1.681 4.062a1 1 0 00.95.69h4.28c.832 0 1.171 1.07 1.171 1.07s-.338 1.036-1.17 1.036h-4.28a1 1 0 00-.95.69l-1.68 4.062c-.322.772-1.416.772-1.736 0l-1.681-4.062a1 1 0 00-.95-.69h-4.28c-.832 0-1.171-1.07-1.171-1.07s.338-1.036 1.17-1.036h4.28a1 1 0 00.95-.69l1.68-4.062z" clip-rule="evenodd" /></svg>
+                            <svg class="w-5 h-5 text-yellow-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10.868 2.884c.321-.772 1.415-.772 1.736 0l1.681 4.062a1 1 0 00.95.69h4.28c.832 0 1.171 1.07 1.171 1.07s-.338 1.036-1.17 1.036h-4.28a1 1 0 00-.95.69l-1.68 4.062c-.322.772-1.416.772-1.736 0l-1.681-4.062a1 1 0 00-.95-.69h-4.28c-.832 0-1.171-1.07-1.171-1.07s.338-1.036 1.17-1.036h4.28a1 1 0 00.95-.69l1.68-4.062z" clip-rule="evenodd" /></svg>
+                            <svg class="w-5 h-5 text-yellow-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10.868 2.884c.321-.772 1.415-.772 1.736 0l1.681 4.062a1 1 0 00.95.69h4.28c.832 0 1.171 1.07 1.171 1.07s-.338 1.036-1.17 1.036h-4.28a1 1 0 00-.95.69l-1.68 4.062c-.322.772-1.416.772-1.736 0l-1.681-4.062a1 1 0 00-.95-.69h-4.28c-.832 0-1.171-1.07-1.171-1.07s.338-1.036 1.17-1.036h4.28a1 1 0 00.95-.69l1.68-4.062z" clip-rule="evenodd" /></svg>
+                            <svg class="w-5 h-5 text-yellow-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10.868 2.884c.321-.772 1.415-.772 1.736 0l1.681 4.062a1 1 0 00.95.69h4.28c.832 0 1.171 1.07 1.171 1.07s-.338 1.036-1.17 1.036h-4.28a1 1 0 00-.95.69l-1.68 4.062c-.322.772-1.416.772-1.736 0l-1.681-4.062a1 1 0 00-.95-.69h-4.28c-.832 0-1.171-1.07-1.171-1.07s.338-1.036 1.17-1.036h4.28a1 1 0 00.95-.69l1.68-4.062z" clip-rule="evenodd" /></svg>
+                        </div>
+                        <blockquote class="text-gray-700 italic mb-4">
+                            "Spotted a write-off record on a car I was about to buy. TrustedReg saved me thousands and a load of hassle. Report was instant."
+                        </blockquote>
+                        <p class="font-bold text-brand-blue">Mark S.</p>
+                        <p class="text-sm text-gray-500">Verified Buyer</p>
+                    </div>
+                    <!-- Testimonial 2 -->
+                    <div class="bg-gray-50 border border-gray-100 rounded-xl p-8 shadow-sm reveal" style="transition-delay: 300ms;">
+                        <div class="flex items-center mb-2">
+                            <!-- 5 Stars -->
+                            <svg class="w-5 h-5 text-yellow-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10.868 2.884c.321-.772 1.415-.772 1.736 0l1.681 4.062a1 1 0 00.95.69h4.28c.832 0 1.171 1.07 1.171 1.07s-.338 1.036-1.17 1.036h-4.28a1 1 0 00-.95.69l-1.68 4.062c-.322.772-1.416.772-1.736 0l-1.681-4.062a1 1 0 00-.95-.69h-4.28c-.832 0-1.171-1.07-1.171-1.07s.338-1.036 1.17-1.036h4.28a1 1 0 00.95-.69l1.68-4.062z" clip-rule="evenodd" /></svg>
+                            <svg class="w-5 h-5 text-yellow-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10.868 2.884c.321-.772 1.415-.772 1.736 0l1.681 4.062a1 1 0 00.95.69h4.28c.832 0 1.171 1.07 1.171 1.07s-.338 1.036-1.17 1.036h-4.28a1 1 0 00-.95.69l-1.68 4.062c-.322.772-1.416.772-1.736 0l-1.681-4.062a1 1 0 00-.95-.69h-4.28c-.832 0-1.171-1.07-1.171-1.07s.338-1.036 1.17-1.036h4.28a1 1 0 00.95-.69l1.68-4.062z" clip-rule="evenodd" /></svg>
+                            <svg class="w-5 h-5 text-yellow-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10.868 2.884c.321-.772 1.415-.772 1.736 0l1.681 4.062a1 1 0 00.95.69h4.28c.832 0 1.171 1.07 1.171 1.07s-.338 1.036-1.17 1.036h-4.28a1 1 0 00-.95.69l-1.68 4.062c-.322.772-1.416.772-1.736 0l-1.681-4.062a1 1 0 00-.95-.69h-4.28c-.832 0-1.171-1.07-1.171-1.07s.338-1.036 1.17-1.036h4.28a1 1 0 00.95-.69l1.68-4.062z" clip-rule="evenodd" /></svg>
+                            <svg class="w-5 h-5 text-yellow-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10.868 2.884c.321-.772 1.415-.772 1.736 0l1.681 4.062a1 1 0 00.95.69h4.28c.832 0 1.171 1.07 1.171 1.07s-.338 1.036-1.17 1.036h-4.28a1 1 0 00-.95.69l-1.68 4.062c-.322.772-1.416.772-1.736 0l-1.681-4.062a1 1 0 00-.95-.69h-4.28c-.832 0-1.171-1.07-1.171-1.07s.338-1.036 1.17-1.036h4.28a1 1 0 00.95-.69l1.68-4.062z" clip-rule="evenodd" /></svg>
+                            <svg class="w-5 h-5 text-yellow-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10.868 2.884c.321-.772 1.415-.772 1.736 0l1.681 4.062a1 1 0 00.95.69h4.28c.832 0 1.171 1.07 1.171 1.07s-.338 1.036-1.17 1.036h-4.28a1 1 0 00-.95.69l-1.68 4.062c-.322.772-1.416.772-1.736 0l-1.681-4.062a1 1 0 00-.95-.69h-4.28c-.832 0-1.171-1.07-1.171-1.07s.338-1.036 1.17-1.036h4.28a1 1 0 00.95-.69l1.68-4.062z" clip-rule="evenodd" /></svg>
+                        </div>
+                        <blockquote class="text-gray-700 italic mb-4">
+                            "Clean website, simple price, and got the finance check I needed. The mileage graph was really useful to see its history. Great service."
+                        </blockquote>
+                        <p class="font-bold text-brand-blue">Sarah J.</p>
+                        <p class="text-sm text-gray-500">Verified Buyer</p>
+                    </div>
+                    <!-- Testimonial 3 -->
+                    <div class="bg-gray-50 border border-gray-100 rounded-xl p-8 shadow-sm reveal" style="transition-delay: 400ms;">
+                        <div class="flex items-center mb-2">
+                            <!-- 5 Stars -->
+                            <svg class="w-5 h-5 text-yellow-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10.868 2.884c.321-.772 1.415-.772 1.736 0l1.681 4.062a1 1 0 00.95.69h4.28c.832 0 1.171 1.07 1.171 1.07s-.338 1.036-1.17 1.036h-4.28a1 1 0 00-.95.69l-1.68 4.062c-.322.772-1.416.772-1.736 0l-1.681-4.062a1 1 0 00-.95-.69h-4.28c-.832 0-1.171-1.07-1.171-1.07s.338-1.036 1.17-1.036h4.28a1 1 0 00.95-.69l1.68-4.062z" clip-rule="evenodd" /></svg>
+                            <svg class="w-5 h-5 text-yellow-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10.868 2.884c.321-.772 1.415-.772 1.736 0l1.681 4.062a1 1 0 00.95.69h4.28c.832 0 1.171 1.07 1.171 1.07s-.338 1.036-1.17 1.036h-4.28a1 1 0 00-.95.69l-1.68 4.062c-.322.772-1.416.772-1.736 0l-1.681-4.062a1 1 0 00-.95-.69h-4.28c-.832 0-1.171-1.07-1.171-1.07s.338-1.036 1.17-1.036h4.28a1 1 0 00.95-.69l1.68-4.062z" clip-rule="evenodd" /></svg>
+                            <svg class="w-5 h-5 text-yellow-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10.868 2.884c.321-.772 1.415-.772 1.736 0l1.681 4.062a1 1 0 00.95.69h4.28c.832 0 1.171 1.07 1.171 1.07s-.338 1.036-1.17 1.036h-4.28a1 1 0 00-.95.69l-1.68 4.062c-.322.772-1.416.772-1.736 0l-1.681-4.062a1 1 0 00-.95-.69h-4.28c-.832 0-1.171-1.07-1.171-1.07s.338-1.036 1.17-1.036h4.28a1 1 0 00.95-.69l1.68-4.062z" clip-rule="evenodd" /></svg>
+                            <svg class="w-5 h-5 text-yellow-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10.868 2.884c.321-.772 1.415-.772 1.736 0l1.681 4.062a1 1 0 00.95.69h4.28c.832 0 1.171 1.07 1.171 1.07s-.338 1.036-1.17 1.036h-4.28a1 1 0 00-.95.69l-1.68 4.062c-.322.772-1.416.772-1.736 0l-1.681-4.062a1 1 0 00-.95-.69h-4.28c-.832 0-1.171-1.07-1.171-1.07s.338-1.036 1.17-1.036h4.28a1 1 0 00.95-.69l1.68-4.062z" clip-rule="evenodd" /></svg>
+                            <svg class="w-5 h-5 text-yellow-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10.868 2.884c.321-.772 1.415-.772 1.736 0l1.681 4.062a1 1 0 00.95.69h4.28c.832 0 1.171 1.07 1.171 1.07s-.338 1.036-1.17 1.036h-4.28a1 1 0 00-.95.69l-1.68 4.062c-.322.772-1.416.772-1.736 0l-1.681-4.062a1 1 0 00-.95-.69h-4.28c-.832 0-1.171-1.07-1.171-1.07s.338-1.036 1.17-1.036h4.28a1 1 0 00.95-.69l1.68-4.062z" clip-rule="evenodd" /></svg>
+                        </div>
+                        <blockquote class="text-gray-700 italic mb-4">
+                            "Cheaper than other sites and just as detailed. Will be using this for all my future car purchases. Highly recommend."
+                        </blockquote>
+                        <p class="font-bold text-brand-blue">David L.</p>
+                        <p class="text-sm text-gray-500">Verified Buyer</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer id="contact" class="bg-brand-blue text-gray-300">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-10">
+                <!-- Column 1: Brand -->
+                <div class="col-span-2 lg:col-span-2">
+                    <a href="#" class="flex items-center gap-2 text-2xl font-extrabold text-white mb-4">
+                        <svg class="w-7 h-7" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                          <path fill-rule="evenodd" d="M12.016 2.002c.825 0 1.62.203 2.333.585l.732.385.731-.385a6.002 6.002 0 014.667 0l.731.385.731-.385a6 6 0 012.333-.585c.34 0 .673.024.996.071-.913 4.144-4.225 7.42-7.98 9.872l-.732.482-.732-.482C5.24 9.493 1.928 6.216 1.015 2.073A6.006 6.006 0 012 2.002c.825 0 1.62.203 2.333.585l.732.385.731-.385a6.002 6.002 0 014.667 0l.731.385.731-.385a6 6 0 012.333-.585zM12 11.23a.75.75 0 00.75-.75V6a.75.75 0 00-1.5 0v4.48a.75.75 0 00.75.75z" clip-rule="evenodd" />
+                          <path d="M12.016 11.23c-4.632 0-8.527-3.04-9.896-7.143-.807 4.058 1.678 8.443 5.488 10.828l.732.482.732-.482C12.89 12.05 16.51 9.49 19.866 5.03c-.707-.05-1.424-.074-2.15-.074-2.227 0-4.256.84-5.7 2.21a.75.75 0 01-1.06 0 7.473 7.473 0 01-5.7-2.21C6.015 6.082 8.78 11.23 12.016 11.23zM13.89 15.651l.732.482c3.81 2.385 6.295 6.77 5.488 10.828.323-.047.656-.071.996-.071.825 0 1.62.203 2.333.585l.732.385.731-.385a6.002 6.002 0 014.667 0l.731.385.731-.385a6 6 0 012.333-.585c.34 0 .673.024.996.071-.913-4.144-4.225-7.42-7.98-9.872l-.732-.482-.732.482c-3.755 2.45-7.067 5.727-7.98 9.871.323-.047.656-.07.996-.07.825 0 1.62.203 2.333.585l.732.385.731-.385a6.002 6.002 0 014.667 0l.731.385.731-.385a6 6 0 012.333-.585c-.913-4.144-4.225-7.42-7.98-9.872l-.732-.482z" />
+                        </svg>
+                        TrustedReg
+                    </a>
+                    <p class="max-w-xs mb-4">
+                        Drive with confidence. Get the full history of any UK vehicle instantly.
+                    </p>
+                    <p class="text-sm">Powered by Stripe for secure payments.</p>
+                </div>
+                
+                <!-- Column 2: Reports -->
+                <div>
+                    <h5 class="text-sm font-bold text-white uppercase tracking-wider mb-4">Reports</h5>
+                    <ul class="space-y-3">
+                        <li><a href="#sample" class="hover:text-white transition-colors">Sample Report</a></li>
+                        <li><a href="#pricing" class="hover:text-white transition-colors">Pricing</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">What's Included?</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Finance Checks</a></li>
+                    </ul>
+                </div>
+
+                <!-- Column 3: Company -->
+                <div>
+                    <h5 class="text-sm font-bold text-white uppercase tracking-wider mb-4">Company</h5>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="hover:text-white transition-colors">About Us</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Blog</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Contact Support</a></li>
+                        <li><a href="#faq" class="hover:text-white transition-colors">FAQs</a></li>
+                    </ul>
+                </div>
+
+                <!-- Column 4: Legal -->
+                <div>
+                    <h5 class="text-sm font-bold text-white uppercase tracking-wider mb-4">Legal</h5>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="hover:text-white transition-colors">Terms of Service</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Refund Policy</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Cookie Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Footer Bottom -->
+            <div class="border-t border-gray-700 mt-12 pt-8 text-center text-sm">
+                <p>&copy; 2025 TrustedReg. All rights reserved. TrustedReg is not affiliated with the DVLA.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to Top Button -->
+    <button id="back-to-top" class="fixed bottom-6 right-6 bg-brand-lime text-brand-blue p-3 rounded-full shadow-lg opacity-0 translate-y-4 transition-all duration-300 hover:bg-opacity-90">
+        <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />
+        </svg>
+    </button>
+    
+    <!-- Cookie Consent Banner -->
+    <div id="cookie-banner" class="fixed bottom-0 left-0 right-0 bg-brand-blue text-white p-4 shadow-2xl z-50 transform translate-y-full transition-transform duration-500 ease-out flex flex-col sm:flex-row justify-between items-center gap-4">
+        <p class="text-sm">
+            We use cookies to ensure you get the best experience on our website.
+            <a href="#" class="underline hover:text-brand-lime">Learn more</a>.
+        </p>
+        <div class="flex-shrink-0 flex gap-3">
+            <button id="cookie-decline" class="px-4 py-2 text-sm font-medium rounded-md hover:bg-white/10 transition-colors">Decline</button>
+            <button id="cookie-accept" class="px-4 py-2 text-sm font-bold bg-brand-lime text-brand-blue rounded-md hover:bg-opacity-90 transition-colors">Accept</button>
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', (event) => {
+            
+            // --- Mobile Menu Toggle ---
+            const menuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            menuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+            // Close menu when a link is clicked
+            mobileMenu.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                });
+            });
+
+            // --- Form Submission Simulation ---
+            const regForm = document.getElementById('reg-form');
+            const regSubmitBtn = document.getElementById('reg-submit-btn');
+            const formMessage = document.getElementById('form-message');
+            
+            regForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                // Add checking state
+                regSubmitBtn.classList.add('checking-state');
+                regSubmitBtn.disabled = true;
+                formMessage.textContent = 'Checking vehicle, please wait...';
+
+                // Simulate an API call
+                setTimeout(() => {
+                    // This is where you would redirect to the report page
+                    // window.location.href = '/report/AB12CDE';
+                    
+                    // For this demo, just reset the form
+                    regSubmitBtn.classList.remove('checking-state');
+                    regSubmitBtn.disabled = false;
+                    formMessage.textContent = 'Redirecting to your report...';
+                    
+                    // Clear message after a bit
+                    setTimeout(() => {
+                        formMessage.textContent = '';
+                    }, 2000);
+                    
+                }, 2500); // 2.5 second delay
+            });
+
+            // --- Fade-in-on-scroll Observer ---
+            const revealElements = document.querySelectorAll('.reveal');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.1 // Trigger when 10% of the element is visible
+            });
+
+            revealElements.forEach(el => {
+                observer.observe(el);
+            });
+
+            // --- Back to Top Button ---
+            const backToTopBtn = document.getElementById('back-to-top');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 300) {
+                    backToTopBtn.classList.remove('opacity-0', 'translate-y-4');
+                } else {
+                    backToTopBtn.classList.add('opacity-0', 'translate-y-4');
+                }
+            });
+            backToTopBtn.addEventListener('click', () => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+            
+            // --- Cookie Banner ---
+            const cookieBanner = document.getElementById('cookie-banner');
+            const cookieAccept = document.getElementById('cookie-accept');
+            const cookieDecline = document.getElementById('cookie-decline');
+
+            // Show banner after a delay
+            setTimeout(() => {
+                if (!localStorage.getItem('cookie_consent')) {
+                    cookieBanner.classList.remove('translate-y-full');
+                }
+            }, 2000);
+
+            cookieAccept.addEventListener('click', () => {
+                localStorage.setItem('cookie_consent', 'accepted');
+                cookieBanner.classList.add('translate-y-full');
+            });
+
+            cookieDecline.addEventListener('click', () => {
+                localStorage.setItem('cookie_consent', 'declined');
+                cookieBanner.classList.add('translate-y-full');
+            });
+        });
+    </script>
+</body>
+</html>
